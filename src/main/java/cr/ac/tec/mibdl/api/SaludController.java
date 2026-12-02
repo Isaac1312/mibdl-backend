@@ -1,4 +1,4 @@
-package cr.ac.tec.mibdl.controller;
+package cr.ac.tec.mibdl.api;
 
 import java.util.Map;
 
