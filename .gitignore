@@ -1,3 +1,8 @@
+<<<<<<< HEAD
+target/ 
+.idea/ 
+*.iml 
+=======
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
@@ -31,3 +36,4 @@ build/
 
 ### VS Code ###
 .vscode/
+>>>>>>> e95964d1d26e12c527193492f29a1f1ee731afd3
