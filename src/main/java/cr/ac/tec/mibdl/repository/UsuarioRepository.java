@@ -10,5 +10,7 @@ public interface UsuarioRepository {
 
     Optional<Usuario> findByUserName(String nombreUsuario);
 
+    Optional<Usuario> findByCredenciales(String nombreUsuario, String contrasena);
+
     Usuario save(NuevoUsuario usuario);
 }

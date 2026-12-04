@@ -42,6 +42,13 @@ public class JdbcUsuarioRepository implements UsuarioRepository {
     }
 
     @Override
+    public Optional<Usuario> findByCredenciales(String nombreUsuario, String contrasena) {
+        List<Usuario> filas = jdbc.query(SELECT + "WHERE lower(nombre_usuario) = lower(?) AND contrasena = ?",
+                MAPPER, nombreUsuario, contrasena);
+        return filas.stream().findFirst();
+    }
+
+    @Override
     public Usuario save(NuevoUsuario u) {
         Integer id = jdbc.queryForObject(
                 "INSERT INTO usuario (nombre_usuario, nombre, apellidos, correo, contrasena) "

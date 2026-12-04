@@ -1,5 +1,6 @@
 package cr.ac.tec.mibdl.repository;
 
+import java.util.Optional;
 import cr.ac.tec.mibdl.data.Autor;
 import cr.ac.tec.mibdl.data.Formato;
 import cr.ac.tec.mibdl.data.Genero;
@@ -22,6 +23,10 @@ public interface CatalogoRepository {
     List<Autor> findAutores();
 
     Autor saveAutor(Autor autor);
+
+    Optional<Autor> findAutor(int id);
+
+    Autor updateNombreAutor(int id, String nombre);
 
     List<Saga> findSagas();
 

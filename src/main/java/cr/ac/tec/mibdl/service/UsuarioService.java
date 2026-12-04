@@ -1,5 +1,6 @@
 package cr.ac.tec.mibdl.service;
 
+import cr.ac.tec.mibdl.data.Credenciales;
 import cr.ac.tec.mibdl.data.NuevoUsuario;
 import cr.ac.tec.mibdl.data.Usuario;
 import cr.ac.tec.mibdl.repository.UsuarioRepository;
@@ -23,6 +24,15 @@ public class UsuarioService {
         }
         return usuarioRepository.findByUserName(username.trim())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+    }
+
+    /** Login: el usuario y la contraseña tienen que coincidir. Lanza 401 si no. */
+    public Usuario login(Credenciales c) {
+        if (c == null || vacio(c.nombreUsuario()) || vacio(c.contrasena())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe indicar nombreUsuario y contrasena");
+        }
+        return usuarioRepository.findByCredenciales(c.nombreUsuario().trim(), c.contrasena())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Usuario o contraseña incorrectos"));
     }
 
     public Usuario obtener(int id) {

@@ -1,5 +1,6 @@
 package cr.ac.tec.mibdl.repository;
 
+import cr.ac.tec.mibdl.data.LibroPublicado;
 import cr.ac.tec.mibdl.data.Libro;
 import cr.ac.tec.mibdl.data.NuevaVersion;
 import cr.ac.tec.mibdl.data.NuevoLibro;
@@ -60,7 +61,9 @@ public class JdbcLibroRepository implements LibroRepository {
 
     @Override
     public List<Libro> findAll() {
-        return jdbc.query(SELECT_LIBRO + "ORDER BY l.titulo", LIBRO_MAPPER);
+        // El catálogo solo muestra libros con autor: los retirados ya no tienen
+        return jdbc.query(SELECT_LIBRO + "WHERE EXISTS (SELECT 1 FROM libro_autor x WHERE x.libroid = l.libroid) "
+                + "ORDER BY l.titulo", LIBRO_MAPPER);
     }
 
     @Override
@@ -103,5 +106,71 @@ public class JdbcLibroRepository implements LibroRepository {
                         + "VALUES (?, ?, ?, ?) RETURNING versionid",
                 Integer.class, libroId, v.editorial(), v.fechaEdicion(), v.totalPaginas());
         return new Version(id, libroId, v.editorial(), v.fechaEdicion(), v.totalPaginas());
+    }
+
+    @Override
+    public List<LibroPublicado> findPublicados(int autorId) {
+        return jdbc.query("""
+                SELECT l.libroid, l.titulo, l.fecha_publicacion, l.total_capitulos, t.nombre AS tipo,
+                       s.nombre AS saga, l.volumen,
+                       ARRAY(SELECT g.nombre FROM genero g
+                             WHERE g.generoid IN (SELECT lg.generoid FROM libro_genero lg WHERE lg.libroid = l.libroid
+                                                  UNION
+                                                  SELECT sg.generoid FROM saga_genero sg WHERE sg.sagaid = l.sagaid)
+                             ORDER BY 1) AS generos,
+                       v.editorial, v.total_paginas,
+                       (SELECT count(DISTINCT p.usuarioid) FROM progreso p
+                        JOIN version pv ON pv.versionid = p.versionid
+                        WHERE pv.libroid = l.libroid) AS lectores
+                FROM libro l
+                JOIN libro_autor la ON la.libroid = l.libroid
+                JOIN tipo t ON t.tipoid = l.tipoid
+                LEFT JOIN saga s ON s.sagaid = l.sagaid
+                LEFT JOIN version v ON v.versionid = (SELECT min(versionid) FROM version WHERE libroid = l.libroid)
+                WHERE la.autorid = ?
+                ORDER BY l.libroid DESC
+                """,
+                (rs, n) -> new LibroPublicado(
+                        rs.getInt("libroid"),
+                        rs.getString("titulo"),
+                        Filas.fecha(rs, "fecha_publicacion"),
+                        Filas.entero(rs, "total_capitulos"),
+                        rs.getString("tipo"),
+                        rs.getString("saga"),
+                        Filas.entero(rs, "volumen"),
+                        Filas.textos(rs, "generos"),
+                        rs.getString("editorial"),
+                        Filas.entero(rs, "total_paginas"),
+                        rs.getInt("lectores")),
+                autorId);
+    }
+
+    @Override
+    public boolean esDelAutor(int libroId, int autorId) {
+        Integer n = jdbc.queryForObject("SELECT count(*) FROM libro_autor WHERE libroid = ? AND autorid = ?",
+                Integer.class, libroId, autorId);
+        return n != null && n > 0;
+    }
+
+    @Override
+    public int contarLectores(int libroId) {
+        Integer n = jdbc.queryForObject(
+                "SELECT count(DISTINCT p.usuarioid) FROM progreso p "
+                        + "JOIN version v ON v.versionid = p.versionid WHERE v.libroid = ?",
+                Integer.class, libroId);
+        return n == null ? 0 : n;
+    }
+
+    /** ON DELETE CASCADE borra version, libro_autor, libro_genero y lista_lectura_futura. */
+    @Override
+    public void delete(int libroId) {
+        jdbc.update("DELETE FROM libro WHERE libroid = ?", libroId);
+    }
+
+    @Override
+    public void retirar(int libroId) {
+        jdbc.update("DELETE FROM libro_autor WHERE libroid = ?", libroId);
+        jdbc.update("DELETE FROM libro_genero WHERE libroid = ?", libroId);
+        jdbc.update("DELETE FROM lista_lectura_futura WHERE libroid = ?", libroId);
     }
 }

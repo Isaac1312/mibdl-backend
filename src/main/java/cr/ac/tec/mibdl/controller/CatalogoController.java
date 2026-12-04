@@ -1,5 +1,7 @@
 package cr.ac.tec.mibdl.controller;
 
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 import cr.ac.tec.mibdl.data.Autor;
 import cr.ac.tec.mibdl.data.Formato;
 import cr.ac.tec.mibdl.data.Genero;
@@ -57,6 +59,11 @@ public class CatalogoController {
     @ResponseStatus(HttpStatus.CREATED)
     public Autor crearAutor(@RequestBody Autor autor) {
         return catalogoService.crearAutor(autor);
+    }
+
+    @PatchMapping("/autores/{id}")
+    public Autor cambiarAlias(@PathVariable("id") int id, @RequestBody Autor autor) {
+        return catalogoService.cambiarAlias(id, autor);
     }
 
     @GetMapping("/sagas")

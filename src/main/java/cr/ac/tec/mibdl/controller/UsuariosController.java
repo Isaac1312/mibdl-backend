@@ -1,5 +1,6 @@
 package cr.ac.tec.mibdl.controller;
 
+import cr.ac.tec.mibdl.data.Credenciales;
 import cr.ac.tec.mibdl.data.NuevoUsuario;
 import cr.ac.tec.mibdl.data.Usuario;
 import cr.ac.tec.mibdl.service.UsuarioService;
@@ -25,6 +26,11 @@ public class UsuariosController {
     @GetMapping("/byusername/{username}")
     public Usuario getByUsername(@PathVariable("username") String username) {
         return usuarioService.buscarPorUsername(username);
+    }
+
+    @PostMapping("/login")
+    public Usuario login(@RequestBody Credenciales credenciales) {
+        return usuarioService.login(credenciales);
     }
 
     @GetMapping("/{id}")

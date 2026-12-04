@@ -53,6 +53,16 @@ public class CatalogoService {
         return catalogoRepository.saveAutor(autor);
     }
 
+    /** Cambia el nombre con el que publica el autor (su alias público). */
+    public Autor cambiarAlias(int autorId, Autor datos) {
+        if (datos == null || vacio(datos.nombre())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El alias es obligatorio");
+        }
+        catalogoRepository.findAutor(autorId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Autor no encontrado"));
+        return catalogoRepository.updateNombreAutor(autorId, datos.nombre().trim());
+    }
+
     public List<Saga> listarSagas() {
         return catalogoRepository.findSagas();
     }

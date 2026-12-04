@@ -1,5 +1,6 @@
 package cr.ac.tec.mibdl.repository;
 
+import cr.ac.tec.mibdl.data.LibroPublicado;
 import cr.ac.tec.mibdl.data.Libro;
 import cr.ac.tec.mibdl.data.NuevaVersion;
 import cr.ac.tec.mibdl.data.NuevoLibro;
@@ -24,4 +25,16 @@ public interface LibroRepository {
     List<Version> findVersiones(int libroId);
 
     Version saveVersion(int libroId, NuevaVersion version);
+
+    List<LibroPublicado> findPublicados(int autorId);
+
+    boolean esDelAutor(int libroId, int autorId);
+
+    /** Cuántas personas distintas tienen progreso sobre alguna edición del libro. */
+    int contarLectores(int libroId);
+
+    void delete(int libroId);
+
+    /** Lo saca del catálogo sin borrarlo: quita sus autores, géneros y su lugar en las listas por leer. */
+    void retirar(int libroId);
 }

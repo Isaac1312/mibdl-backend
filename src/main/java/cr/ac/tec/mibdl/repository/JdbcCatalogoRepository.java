@@ -1,5 +1,6 @@
 package cr.ac.tec.mibdl.repository;
 
+import java.util.Optional;
 import cr.ac.tec.mibdl.data.Autor;
 import cr.ac.tec.mibdl.data.Formato;
 import cr.ac.tec.mibdl.data.Genero;
@@ -92,5 +93,18 @@ public class JdbcCatalogoRepository implements CatalogoRepository {
             }
         }
         return jdbc.query(SELECT_SAGA + "WHERE s.sagaid = ?", SAGA_MAPPER, id).get(0);
+    }
+
+    @Override
+    public Optional<Autor> findAutor(int id) {
+        return jdbc.query("SELECT autorid, nombre, apellidos, alias FROM autor WHERE autorid = ?", AUTOR_MAPPER, id)
+                .stream().findFirst();
+    }
+
+    /** La columna alias no se toca: es la que une al autor con su usuario. */
+    @Override
+    public Autor updateNombreAutor(int id, String nombre) {
+        jdbc.update("UPDATE autor SET nombre = ?, apellidos = NULL WHERE autorid = ?", nombre, id);
+        return findAutor(id).orElseThrow();
     }
 }

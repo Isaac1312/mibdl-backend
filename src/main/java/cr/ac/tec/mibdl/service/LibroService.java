@@ -1,5 +1,7 @@
 package cr.ac.tec.mibdl.service;
 
+import cr.ac.tec.mibdl.data.RetiroLibro;
+import cr.ac.tec.mibdl.data.LibroPublicado;
 import cr.ac.tec.mibdl.data.Libro;
 import cr.ac.tec.mibdl.data.NuevaVersion;
 import cr.ac.tec.mibdl.data.NuevoLibro;
@@ -65,5 +67,26 @@ public class LibroService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El total de páginas es obligatorio");
         }
         return libroRepository.saveVersion(libroId, v);
+    }
+
+    public List<LibroPublicado> listarPublicados(int autorId) {
+        return libroRepository.findPublicados(autorId);
+    }
+
+    /**
+     * Si nadie lo lee, se borra de verdad. Si alguien lo lee, se retira: sale del catálogo,
+     * pero su libro y su edición se quedan para los progresos que ya existen.
+     */
+    @Transactional
+    public RetiroLibro quitar(int autorId, int libroId) {
+        if (!libroRepository.esDelAutor(libroId, autorId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El libro no es de este autor");
+        }
+        if (libroRepository.contarLectores(libroId) == 0) {
+            libroRepository.delete(libroId);
+            return new RetiroLibro(false);
+        }
+        libroRepository.retirar(libroId);
+        return new RetiroLibro(true);
     }
 }
