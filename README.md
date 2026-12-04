@@ -79,7 +79,6 @@ A continuación se detallan los endpoints principales disponibles. Puedes probar
 | **GET** | `/api/progreso` | Obtiene todo el progreso de un usuario. | Params: `?usuarioID=1` |
 | **POST** | `/api/progreso/{id}/sesiones` | Registra una nueva sesión de lectura. | JSON (páginas, minutos) |
 
-*(Nota: Asegúrate de que los endpoints coincidan exactamente con las anotaciones `@RequestMapping` de tus controladores).*
 
 # Linux / Mac
 ./mvnw spring-boot:run
