@@ -1,4 +1,8 @@
 -- MiBDL: datos de muestra
+-- Versión corregida (tipo, version y saga_genero)
+
+-- psql -U postgres -f creacion_bd.sql
+-- Conectarse a la base (comando de psql) hacerle skip
 \c mibdl
 
 -- Usuarios

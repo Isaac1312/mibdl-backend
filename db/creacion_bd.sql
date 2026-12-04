@@ -1,7 +1,10 @@
 -- MiBDL: Mi Base de Datos de Libros y Cómics
+-- Versión corregida (Entrega #1 con correcciones de la revisión)
 
 DROP DATABASE IF EXISTS mibdl;
 CREATE DATABASE mibdl;
+-- psql -U postgres -f creacion_bd.sql
+-- Conectarse a la base nueva (comando de psql) hacerle skip
 \c mibdl
 
 -- Entidades
@@ -39,14 +42,14 @@ CREATE TABLE formato (
     nombre varchar(40) not null unique
 );
 
-
+-- Corrección: el tipo pasa de ser un atributo con CHECK a una entidad
 -- (novela, comic, manga, ensayo). Relación muchos a uno: libro -> tipo
 CREATE TABLE tipo (
     tipoID int generated always as identity primary key,
     nombre varchar(30) not null unique
 );
 
-
+-- Corrección: editorial y total_paginas se mueven a version (ediciones)
 CREATE TABLE libro (
     libroID int generated always as identity primary key,
     titulo varchar(200) not null,
@@ -59,6 +62,7 @@ CREATE TABLE libro (
     unique (sagaID, volumen)
 );
 
+-- Corrección: nueva entidad version (edición de un libro).
 -- Un libro tiene una o varias versiones, y cada una puede tener distinto número de páginas
 CREATE TABLE version (
     versionID int generated always as identity primary key,
@@ -79,6 +83,7 @@ CREATE TABLE libro_autor (
 );
 
 -- clasifica: géneros particulares de un libro
+-- (los géneros generales de una saga van en saga_genero)
 CREATE TABLE libro_genero (
     libroID int not null references libro(libroID) on delete cascade,
     generoID int not null references genero(generoID) on delete cascade,
@@ -103,6 +108,7 @@ CREATE TABLE lista_lectura_futura (
 
 -- PROGRESO Y ENTIDAD DÉBIL
 
+-- Corrección: el progreso corresponde a una version (edición) y no al libro directamente
 CREATE TABLE progreso (
     progresoID int generated always as identity primary key,
     usuarioID int not null references usuario(usuarioID),
