@@ -37,10 +37,4 @@ public class UsuariosController {
     public Usuario crear(@RequestBody NuevoUsuario usuario) {
         return usuarioService.crear(usuario);
     }
-
-
-    @GetMapping("/test")
-    public String test() {
-        return "ok";
-    }
 }
